@@ -2407,7 +2407,11 @@ export const makeMuseAdapterV2 = Effect.fn("makeMuseAdapterV2")(function* (
                   yield* Effect.tryPromise({
                     try: () => host.close(),
                     catch: (cause) => protocolError("Cannot stop Muse compaction", cause),
-                  }).pipe(Effect.onError(failHost));
+                  }).pipe(
+                    Effect.interruptible,
+                    Effect.timeoutOption("13 seconds"),
+                    Effect.onError(failHost),
+                  );
                   broken = true;
                   wake = undefined;
                   yield* finish(turn, "interrupted", undefined, "broken");
